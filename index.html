@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Salud al Paso</title>
+  <style>
+    /* Estilos base y de estructura */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      background-color: #f4f4f4;
+    }
+
+    header, section, footer {
+      padding: 20px;
+    }
+
+    /* --- ENCABEZADO --- */
+    .container-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #4CAF50;
+      color: white;
+      padding: 15px 20px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      gap: 20px;
+      padding: 0;
+      margin: 0;
+    }
+
+    .nav-list a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .nav-list a:hover {
+      color: #c8e6c9;
+    }
+
+    /* --- BOTONES DE AUTENTICACIÓN --- */
+    .auth-buttons button {
+      background-color: #81c784;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      color: white;
+      margin-left: 10px;
+      font-weight: bold;
+      transition: background-color 0.2s ease, transform 0.1s;
+    }
+
+    .auth-buttons button:hover {
+      background-color: #66bb6a;
+    }
+    .auth-buttons button:active {
+        transform: scale(0.98);
+    }
+    
+    /* --- SECCIÓN DE PRODUCTOS --- */
+    #productos {
+      background-color: white;
+    }
+
+    h2 {
+      text-align: center;
+      color: #388e3c;
+      margin-bottom: 25px;
+      font-size: 28px;
+    }
+
+    .buscador-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    .buscador-container input {
+      padding: 12px 20px;
+      width: 100%;
+      max-width: 450px;
+      border: 1px solid #ddd;
+      border-radius: 25px;
+      font-size: 16px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .buscador-container input:focus {
+      outline: none;
+      border-color: #4CAF50;
+      box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+    }
+
+    .productos-container {
+      display: flex;
+      gap: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .producto {
+      border: none; 
+      padding: 15px;
+      width: 280px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); 
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      background-color: white;
+    }
+
+    .producto:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .producto img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .producto h3 {
+      color: #388e3c;
+      font-size: 20px;
+      margin-top: 5px;
+      margin-bottom: 15px;
+    }
+
+    /* --- BOTONES PRINCIPALES --- */
+    .btn-principal {
+      background-color: #4CAF50;
+      color: white;
+      padding: 10px 16px;
+      border: none; 
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+      margin-top: 10px;
+      width: 100%;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-principal:hover {
+      background-color: #45a049;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-principal:active {
+      transform: scale(0.98);
+    }
+
+    /* --- MODAL BASE --- */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      overflow-y: auto;
+    }
+
+    .modal-content {
+      background: #fff;
+      padding: 30px;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 450px;
+      position: relative;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    /* --- ESTILOS DE FORMULARIO DENTRO DEL MODAL --- */
+    .form-group {
+        margin-bottom: 15px;
+        text-align: left;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #333;
+    }
+    .form-group input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 16px;
+        box-sizing: border-box; /* Incluir padding y borde en el ancho total */
+    }
+
+    /* --- SELECTOR DE CANTIDAD --- */
+    .cantidad-selector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 20px 0;
+      gap: 5px;
+      background-color: #f0f8f0; 
+      border-radius: 10px;
+      padding: 8px 15px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .cantidad-selector button {
+      font-size: 20px;
+      width: 35px;
+      height: 35px;
+      border-radius: 5px;
+      border: none; 
+      background-color: #4CAF50;
+      color: white;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .cantidad-selector button:hover {
+      background-color: #388e3c;
+    }
+    
+    .cantidad-selector button:active {
+      transform: scale(0.95);
+    }
+
+    .cantidad-selector span {
+      font-size: 22px;
+      font-weight: bold;
+      width: 40px;
+      text-align: center;
+      color: #333;
+    }
+
+    /* Mensaje de éxito */
+    .mensaje-agregado {
+      display: none;
+      margin-top: 20px;
+      padding: 10px;
+      border-radius: 5px;
+      text-align: center;
+      font-weight: bold;
+      color: #1b5e20;
+      background-color: #c8e6c9;
+      border: 1px solid #a5d6a7;
+    }
+
+    .mensaje-agregado.animar {
+        animation: fadeOut 2.5s forwards ease-out;
+    }
+
+    @keyframes fadeOut {
+      0% { opacity: 1; transform: translateY(0); }
+      80% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-15px); }
+    }
+    
+    .cerrar-modal {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: #777;
+      cursor: pointer;
+      line-height: 1;
+      transition: color 0.2s;
+    }
+
+    .cerrar-modal:hover {
+      color: #e57373;
+    }
+
+    /* Footer y Media Queries se mantienen igual */
+    footer {
+        background-color: #333;
+        color: white;
+        text-align: center;
+        padding: 20px;
+        margin-top: 40px;
+    }
+    
+    @media (max-width: 768px) {
+      .container-header {
+        flex-direction: column;
+        text-align: center;
+      }
+      .nav-list {
+        margin-top: 10px;
+        justify-content: center;
+      }
+      .auth-buttons {
+        margin-top: 10px;
+        width: 100%; 
+        text-align: center;
+      }
+      .producto {
+        width: 100%;
+        max-width: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container-header">
+      <div class="logo">Salud al Paso</div>
+      <nav>
+        <ul class="nav-list">
+          <li><a href="#quienes">¿Quiénes somos?</a></li>
+          <li><a href="#productos">Productos</a></li>
+          <li><a href="#contacto">Contacto</a></li>
+        </ul>
+      </nav>
+      <div class="auth-buttons">
+        <button onclick="abrirModal('login')">👤 Iniciar Sesión</button>
+        <button onclick="abrirModal('registro')">📝 Registrarse</button>
+      </div>
+    </div>
+  </header>
+
+  <section id="quienes">
+    <h2>¿Quiénes Somos?</h2>
+    <p style="max-width: 800px; margin: 0 auto; text-align: center; line-height: 1.6;">
+      En Salud al Paso, creemos que la alimentación saludable no debe ser un lujo ni un inconveniente. Nacimos de la idea de ofrecer comidas nutritivas, frescas y deliciosas, listas para consumir, perfectas para tu ritmo de vida acelerado. Desde ensaladas hasta bowls energéticos, cada producto está diseñado para darte la energía que necesitas sin sacrificar el sabor ni tu bienestar. ¡Tu salud, a un paso de distancia!
+    </p>
+</section>
+
+  <section id="productos">
+    <h2>Nuestros Productos Saludables</h2>
+    
+    <div class="buscador-container">
+      <input type="text" id="buscador" placeholder="Busca por nombre o ingrediente..." onkeyup="filtrarProductos()">
+    </div>
+
+    <div class="productos-container" id="lista-productos">
+      </div>
+  </section>
+
+  <section id="contacto">
+    <h2>Contáctanos</h2>
+    <div style="max-width: 600px; margin: 0 auto; text-align: center;">
+        <p>¿Tienes alguna pregunta o sugerencia? ¡Nos encantaría escucharte!</p>
+        <p>📞 WhatsApp: +591 62080259</p>
+        <p>📸 Instagram: @saludalpaso_scz</p>
+        <p>🎵 TikTok: @saludalpaso_scz</p>
+        <p>📧 Gmail: saludalpaso@gmail.com</p>
+    </div>
+  </section>
+
+  <div class="modal" id="modalLogin">
+    <div class="modal-content">
+      <button class="cerrar-modal" onclick="cerrarModal('login')">✖</button>
+      <h3>Iniciar Sesión</h3>
+      <form id="formLogin">
+        <div class="form-group">
+          <label for="loginCorreo">Correo Electrónico:</label>
+          <input type="email" id="loginCorreo" required>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Contraseña:</label>
+          <input type="password" id="loginPassword" required>
+        </div>
+        <button type="submit" class="btn-principal" style="width: 100%; margin-top: 20px;">Acceder</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modalRegistro">
+    <div class="modal-content">
+      <button class="cerrar-modal" onclick="cerrarModal('registro')">✖</button>
+      <h3>Crear Cuenta</h3>
+      <form id="formRegistro">
+        <div class="form-group">
+          <label for="registroNombre">Nombre:</label>
+          <input type="text" id="registroNombre" required>
+        </div>
+        <div class="form-group">
+          <label for="registroCorreo">Correo Electrónico:</label>
+          <input type="email" id="registroCorreo" required>
+        </div>
+        <div class="form-group">
+          <label for="registroPassword">Contraseña:</label>
+          <input type="password" id="registroPassword" required>
+        </div>
+        <button type="submit" class="btn-principal" style="width: 100%; margin-top: 20px;">Registrarme</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modalProducto">
+    <div class="modal-content">
+      <button class="cerrar-modal" onclick="cerrarModal('producto')">✖</button>
+      <h3 id="modalNombre"></h3>
+      <p><strong>🍃 Ingredientes:</strong> <span id="modalIngredientes"></span></p>
+      <p><strong>🔥 Calorías:</strong> <span id="modalCalorias"></span> kcal</p>
+      <p><strong>💪 Proteínas:</strong> <span id="modalProteinas"></span></p>
+      <p><strong>⚡ Carbohidratos:</strong> <span id="modalCarbohidratos"></span></p>
+      <p><strong>🥗 Saciedad:</strong> <span id="modalSaciedad"></span>/10</p>
+
+      <div class="cantidad-selector">
+        <button onclick="cambiarCantidad(-1)">➖</button>
+        <span id="cantidad">1</span>
+        <button onclick="cambiarCantidad(1)">➕</button>
+      </div>
+
+      <button id="agregarCarrito" class="btn-principal">🛒 Agregar al carrito</button>
+      <div class="mensaje-agregado" id="mensajeAgregado"></div>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; Salud al Paso</p>
+  </footer>
+
+  <script>
+    const productos = [
+      {
+        nombre: "Avena Energética",
+        ingredientes: "Avena, mix de frutas frescas (plátano, fresas), nueces",
+        calorias: 250,
+        proteinas: "5g",
+        carbohidratos: "40g",
+        saciedad: 8,
+        precio: "20 Bs",
+        img: "avena-energetica.jpeg"
+      },
+      {
+        nombre: "Ensalada de Pollo fresca",
+        ingredientes: "Pollo, lechuga, tomate cherry, aguacate",
+        calorias: 350,
+        proteinas: "10g",
+        carbohidratos: "30g",
+        saciedad: 9,
+        precio: "45 Bs",
+        img: "ensalada de pollo fresca.jpg"
+      },
+      {
+        nombre: "ensalada de atun",
+        ingredientes: "Atun, lechuga, tomate, aguacate",
+        calorias: 180,
+        proteinas: "30g",
+        carbohidratos: "5g",
+        saciedad: 8,
+        precio: "30 Bs",
+        img: "ensalada de atun.webp"
+      },
+      {
+        nombre: "Bowl de Quinoa y Salmón",
+        ingredientes: "Quinoa, salmón ahumado, edamame, zanahoria rallada, sésamo",
+        calorias: 420,
+        proteinas: "35g",
+        carbohidratos: "45g",
+        saciedad: 10,
+        precio: "30 Bs",
+        img: "salmon.webp"
+      }
+    ];
+
+    let productoSeleccionadoIndex = -1; 
+    const contenedor = document.getElementById("lista-productos");
+    const buscadorInput = document.getElementById("buscador");
+    const modalProducto = document.getElementById("modalProducto");
+    const modalLogin = document.getElementById("modalLogin");
+    const modalRegistro = document.getElementById("modalRegistro");
+    const botonAgregarCarrito = document.getElementById("agregarCarrito");
+    const mensajeAgregado = document.getElementById("mensajeAgregado");
+
+    // --- FUNCIONES DE MODALES GENERALES ---
+    window.abrirModal = function(tipo) {
+        if (tipo === 'login') {
+            modalLogin.style.display = 'flex';
+        } else if (tipo === 'registro') {
+            modalRegistro.style.display = 'flex';
+        } else if (tipo === 'producto') {
+            modalProducto.style.display = 'flex';
+        }
+    }
+
+    window.cerrarModal = function(tipo) {
+        if (tipo === 'login') {
+            modalLogin.style.display = 'none';
+        } else if (tipo === 'registro') {
+            modalRegistro.style.display = 'none';
+        } else if (tipo === 'producto') {
+            modalProducto.style.display = 'none';
+            productoSeleccionadoIndex = -1;
+        }
+    }
+
+    // --- LÓGICA DE FORMULARIOS (Para simular la acción) ---
+    document.getElementById('formLogin').addEventListener('submit', function(event) {
+        event.preventDefault(); // Detener el envío real del formulario
+        const correo = document.getElementById('loginCorreo').value;
+        const password = document.getElementById('loginPassword').value;
+        alert(`Simulación de Login: \nCorreo: ${correo}\nContraseña: ${password}\n¡Acceso simulado con éxito!`);
+        cerrarModal('login');
+    });
+
+    document.getElementById('formRegistro').addEventListener('submit', function(event) {
+        event.preventDefault(); // Detener el envío real del formulario
+        const nombre = document.getElementById('registroNombre').value;
+        const correo = document.getElementById('registroCorreo').value;
+        const password = document.getElementById('registroPassword').value;
+        alert(`Simulación de Registro: \nNombre: ${nombre}\nCorreo: ${correo}\nContraseña: ${password}\n¡Usuario registrado simuladamente!`);
+        cerrarModal('registro');
+    });
+
+
+    // --- LÓGICA DE PRODUCTOS (Se mantiene igual) ---
+
+    function mostrarProductos(lista) {
+      contenedor.innerHTML = "";
+      if (lista.length === 0) {
+        contenedor.innerHTML = `<p style="width: 100%; text-align: center; color: #777;">No se encontraron productos que coincidan con la búsqueda. 😔</p>`;
+        return;
+      }
+
+      lista.forEach((p, i) => {
+        const originalIndex = productos.findIndex(original => original.nombre === p.nombre);
+        
+        contenedor.innerHTML += `
+          <div class="producto">
+            <img src="${p.img}" alt="${p.nombre}" />
+            <h3>${p.nombre}</h3>
+            <button class="btn-principal" onclick="verMas(${originalIndex})">🔍 Ver más</button>
+          </div>
+        `;
+      });
+    }
+
+    window.filtrarProductos = function() {
+      const textoBusqueda = buscadorInput.value.toLowerCase().trim();
+      
+      const productosFiltrados = productos.filter(p => 
+        p.nombre.toLowerCase().includes(textoBusqueda) ||
+        p.ingredientes.toLowerCase().includes(textoBusqueda)
+      );
+
+      mostrarProductos(productosFiltrados);
+    }
+
+    window.verMas = function(index) {
+      productoSeleccionadoIndex = index;
+      const p = productos[index];
+
+      document.getElementById("modalNombre").textContent = p.nombre;
+      document.getElementById("modalIngredientes").textContent = p.ingredientes;
+      document.getElementById("modalCalorias").textContent = p.calorias;
+      document.getElementById("modalProteinas").textContent = p.proteinas;
+      document.getElementById("modalCarbohidratos").textContent = p.carbohidratos;
+      document.getElementById("modalSaciedad").textContent = p.saciedad;
+      
+      document.getElementById("cantidad").textContent = 1;
+      mensajeAgregado.style.display = "none";
+
+      abrirModal('producto'); // Usar la nueva función genérica
+    }
+
+    window.cambiarCantidad = function(cambio) {
+      let cantidadElement = document.getElementById("cantidad");
+      let cantidad = parseInt(cantidadElement.textContent);
+      cantidad += cambio;
+      if (cantidad < 1) cantidad = 1;
+      if (cantidad > 20) cantidad = 20;
+      cantidadElement.textContent = cantidad;
+    }
+
+    botonAgregarCarrito.addEventListener("click", () => {
+      const cantidad = parseInt(document.getElementById("cantidad").textContent);
+      const nombreProducto = productos[productoSeleccionadoIndex].nombre;
+
+      mensajeAgregado.textContent = `✅ ¡${cantidad} x ${nombreProducto} agregado(s) al carrito!`;
+      
+      mensajeAgregado.style.display = "block";
+      mensajeAgregado.classList.remove("animar");
+      void mensajeAgregado.offsetWidth; 
+      mensajeAgregado.classList.add("animar");
+      
+      console.log(`Producto: ${nombreProducto}, Cantidad: ${cantidad}`);
+
+      setTimeout(() => {
+        cerrarModal('producto'); 
+      }, 2500); 
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      mostrarProductos(productos);
+    });
+
+    // Cerrar cualquier modal al hacer click fuera
+    window.onclick = function(event) {
+      if (event.target == modalProducto) {
+        cerrarModal('producto');
+      } else if (event.target == modalLogin) {
+        cerrarModal('login');
+      } else if (event.target == modalRegistro) {
+        cerrarModal('registro');
+      }
+    }
+  </script>
+</body>
+</html>
